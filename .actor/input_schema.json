@@ -1,0 +1,45 @@
+{
+    "$schema": "https://apify.com/schemas/v1/input.ide.json",
+    "title": "TikTok Transcript Scraper input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "videoUrls": {
+            "title": "TikTok video URLs",
+            "type": "array",
+            "description": "TikTok video links, full (tiktok.com/@user/video/123) or short (vm.tiktok.com/...). Each video gets one row, even if you paste it twice. You pay only for videos that return a transcript.",
+            "editor": "stringList",
+            "prefill": ["https://www.tiktok.com/@meyers.makes/video/7388315338636676358"]
+        },
+        "language": {
+            "title": "Caption language",
+            "type": "string",
+            "description": "Preferred caption language, as a two-letter code such as en, es or de. If the video has no captions in that language, you get its original captions. Use 'any' to always take the original.",
+            "editor": "textfield",
+            "default": "en"
+        },
+        "includeSegments": {
+            "title": "Include timestamped segments",
+            "type": "boolean",
+            "description": "Add each caption line with start and end times in seconds.",
+            "editor": "checkbox",
+            "default": true
+        },
+        "includeSrt": {
+            "title": "Include SRT file text",
+            "type": "boolean",
+            "description": "Add the transcript as SRT subtitle text.",
+            "editor": "checkbox",
+            "default": false
+        },
+        "proxyConfiguration": {
+            "title": "Proxy",
+            "type": "object",
+            "description": "Proxy for the fast first try. Apify's automatic (datacenter) proxy works best and is the default. If TikTok blocks a page, the browser tries it again through a residential proxy by itself.",
+            "editor": "proxy",
+            "default": {
+                "useApifyProxy": true
+            }
+        }
+    }
+}

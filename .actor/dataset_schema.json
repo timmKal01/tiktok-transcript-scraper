@@ -1,0 +1,168 @@
+{
+    "$schema": "https://apify.com/schemas/v1/dataset.ide.json",
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "rowType": {
+                "type": "string",
+                "description": "transcript (a video that was read), error (a link that gave nothing) or note (the run had nothing to do)."
+            },
+            "inputUrl": {
+                "type": ["string", "null"],
+                "description": "The link you pasted."
+            },
+            "id": {
+                "type": ["string", "null"],
+                "description": "TikTok's video ID."
+            },
+            "scrapedAt": {
+                "type": ["string", "null"],
+                "description": "When the row was made, in UTC."
+            },
+            "found": {
+                "type": "boolean",
+                "description": "True when the row has a transcript. Only these rows are charged."
+            },
+            "status": {
+                "type": "string",
+                "description": "ok, no_captions, unavailable, blocked, invalid_url, not_processed or no_input."
+            },
+            "error": {
+                "type": ["string", "null"],
+                "description": "Why there is no transcript. Missing on rows that have one."
+            },
+            "url": {
+                "type": ["string", "null"],
+                "description": "The video's own link."
+            },
+            "description": {
+                "type": ["string", "null"],
+                "description": "The video's description."
+            },
+            "author": {
+                "type": ["string", "null"],
+                "description": "The creator's handle."
+            },
+            "authorName": {
+                "type": ["string", "null"],
+                "description": "The creator's display name."
+            },
+            "createTime": {
+                "type": ["string", "null"],
+                "description": "When the video was posted, in UTC."
+            },
+            "durationSec": {
+                "type": ["number", "null"],
+                "description": "Length in seconds."
+            },
+            "views": {
+                "type": ["number", "null"],
+                "description": "Views."
+            },
+            "likes": {
+                "type": ["number", "null"],
+                "description": "Likes."
+            },
+            "comments": {
+                "type": ["number", "null"],
+                "description": "Comments."
+            },
+            "shares": {
+                "type": ["number", "null"],
+                "description": "Shares."
+            },
+            "hashtags": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Hashtags in the description."
+            },
+            "language": {
+                "type": ["string", "null"],
+                "description": "Language of the transcript, as TikTok writes it.",
+                "example": "eng-US"
+            },
+            "captionSource": {
+                "type": ["string", "null"],
+                "description": "ASR (TikTok's speech recognition), LC (captions the creator made or edited) or MT (machine translation)."
+            },
+            "availableLanguages": {
+                "type": "array",
+                "items": {
+                    "type": "string"
+                },
+                "description": "Caption languages this video has."
+            },
+            "transcript": {
+                "type": ["string", "null"],
+                "description": "The spoken words as plain text."
+            },
+            "wordCount": {
+                "type": ["number", "null"],
+                "description": "Words in the transcript."
+            },
+            "segments": {
+                "type": "array",
+                "items": {
+                    "type": "object"
+                },
+                "description": "Caption lines with start and end in seconds."
+            },
+            "srt": {
+                "type": ["string", "null"],
+                "description": "The transcript as SRT subtitles."
+            },
+            "fetchedWith": {
+                "type": ["string", "null"],
+                "description": "http, or browser when the fast request was blocked."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Overview",
+            "transformation": {
+                "fields": ["inputUrl", "author", "status", "language", "wordCount", "views", "transcript", "error"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "inputUrl": {
+                        "label": "Video",
+                        "format": "link"
+                    },
+                    "author": {
+                        "label": "Author",
+                        "format": "text"
+                    },
+                    "status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "language": {
+                        "label": "Language",
+                        "format": "text"
+                    },
+                    "wordCount": {
+                        "label": "Words",
+                        "format": "number"
+                    },
+                    "views": {
+                        "label": "Views",
+                        "format": "number"
+                    },
+                    "transcript": {
+                        "label": "Transcript",
+                        "format": "text"
+                    },
+                    "error": {
+                        "label": "Note",
+                        "format": "text"
+                    }
+                }
+            }
+        }
+    }
+}

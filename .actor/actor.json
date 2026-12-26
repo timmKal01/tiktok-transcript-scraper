@@ -1,0 +1,21 @@
+{
+    "$schema": "https://apify.com/schemas/v1/actor.ide.json",
+    "actorSpecification": 1,
+    "name": "tiktok-transcript-scraper",
+    "title": "TikTok Transcript & Captions Scraper | $0.90 per 1,000",
+    "description": "Get TikTok video transcripts from native captions: text, timestamps, SRT and video stats. Pay only for videos that return a transcript, plus $0.002 per run that finds one.",
+    "version": "0.1",
+    "meta": {
+        "templateId": "ts-start",
+        "generatedBy": "Claude Code with Claude Opus 5.6"
+    },
+    "inputSchema": "./input_schema.json",
+    "outputSchema": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    },
+    "dockerfile": "../Dockerfile",
+    "minMemoryMbytes": 1024,
+    "maxMemoryMbytes": 4096,
+    "defaultMemoryMbytes": 1024
+}
