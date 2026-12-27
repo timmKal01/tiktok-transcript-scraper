@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canAffordTranscript, oneAtATime, startFeeDue } from '../src/budget.js';
+import { canAffordTranscript, oneAtATime, startFeeDue, withEarlierTranscripts } from '../src/budget.js';
 
 const PRICES = { transcript: 0.0009, 'run-start': 0.002 };
 
@@ -37,6 +37,33 @@ describe('budget', () => {
         const free = { getPricingInfo: () => ({ isPayPerEvent: false, maxTotalChargeUsd: 0, perEventPrices: {} }) };
         expect(canAffordTranscript({ ...run(0), ...free })).toBe(true);
         expect(canAffordTranscript(run(Infinity, { 'run-start': 1, transcript: 5000 }))).toBe(true);
+    });
+});
+
+describe('after a restart', () => {
+    /** The limit pays for the start fee and 5 transcripts. */
+    const limit = 0.0065;
+
+    it('counts the transcripts the library forgot', () => {
+        const charged: Record<string, number> = { 'run-start': 1 };
+        const charging = withEarlierTranscripts(run(limit, charged), 3);
+        expect(canAffordTranscript(charging)).toBe(true);
+        charged.transcript = 1;
+        expect(canAffordTranscript(charging)).toBe(true);
+        charged.transcript = 2;
+        expect(canAffordTranscript(charging)).toBe(false);
+    });
+
+    it('counts nothing twice when the library remembers all or some of them', () => {
+        for (const remembered of [1, 3]) {
+            const charging = withEarlierTranscripts(run(limit, { 'run-start': 1, transcript: remembered }), 3);
+            expect(charging.getChargedEventCount('transcript')).toBe(3);
+        }
+    });
+
+    it('leaves the start fee as the library knows it, and changes nothing in a new run', () => {
+        expect(startFeeDue(withEarlierTranscripts(run(limit), 3))).toBe(true);
+        expect(withEarlierTranscripts(run(limit), 0).getChargedEventCount('transcript')).toBe(0);
     });
 });
 

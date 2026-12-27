@@ -29,6 +29,20 @@ export function canAffordTranscript(charging: Charging): boolean {
     return Math.round((spent + next) * 1e6) <= Math.round(maxTotalChargeUsd * 1e6);
 }
 
+/**
+ * The same counts, plus the transcripts this run had already paid for before a restart that Apify's library forgot.
+ * The library writes its counts down once a minute, so after a sudden restart it would spend that part of the buyer's
+ * limit twice. The run's own saved rows say what was really charged.
+ */
+export function withEarlierTranscripts(charging: Charging, paidBefore: number): Charging {
+    const forgotten = Math.max(0, paidBefore - charging.getChargedEventCount(TRANSCRIPT_EVENT));
+    return {
+        getPricingInfo: () => charging.getPricingInfo(),
+        getChargedEventCount: (event) =>
+            charging.getChargedEventCount(event) + (event === TRANSCRIPT_EVENT ? forgotten : 0),
+    };
+}
+
 /** Runs jobs strictly one after another, also after one fails, so that two rows can't both spend the last of the budget. */
 export function oneAtATime(): <T>(job: () => Promise<T>) => Promise<T> {
     let last: Promise<unknown> = Promise.resolve();

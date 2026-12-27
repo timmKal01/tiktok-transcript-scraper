@@ -3,7 +3,14 @@ import { setTimeout } from 'node:timers/promises';
 import { Actor, ActorInputError, log, type ProxyConfiguration } from 'apify';
 
 import { BrowserLoader } from './browser.js';
-import { canAffordTranscript, oneAtATime, START_EVENT, startFeeDue, TRANSCRIPT_EVENT } from './budget.js';
+import {
+    canAffordTranscript,
+    oneAtATime,
+    START_EVENT,
+    startFeeDue,
+    TRANSCRIPT_EVENT,
+    withEarlierTranscripts,
+} from './budget.js';
 import { expandShortLink, httpLoader } from './http.js';
 import { extractVideoId, isShortLink, tiktokUrl, toSrt, videoPageUrl } from './parse.js';
 import { oneRowEach, type Outcome, resolveVideo, type Step, type Target, targetKey, uniqueTargets } from './resolve.js';
@@ -55,7 +62,19 @@ const steps: Step[] = [
 const startedAt = Date.now();
 const timeoutAt = Actor.configuration.timeoutAt?.getTime() ?? Infinity;
 const stopAt = timeoutAt - Math.min(TIME_RESERVE_MS, (timeoutAt - startedAt) / 3);
-const charging = Actor.getChargingManager();
+
+// When Apify moves a run to another machine it starts again with the same dataset. Those videos are done and paid for.
+const saved = new Set<string>();
+let paidBefore = 0;
+for (const row of (await (await Actor.openDataset()).getData({ fields: ['id', 'inputUrl', 'found'] })).items) {
+    saved.add(targetKey(row as { id?: string; inputUrl: string }));
+    if (row.found) paidBefore++;
+}
+const charging = withEarlierTranscripts(Actor.getChargingManager(), paidBefore);
+if (saved.size) log.info(`Continuing an earlier start of this run: ${saved.size} link(s) already done.`);
+// The restart can fall between the first transcript and the start fee. Apify ignores the charge if it was already made.
+if (paidBefore && startFeeDue(charging)) await chargeStartFee();
+
 const OVER_BUDGET = "the maximum cost you set for this run doesn't cover another transcript";
 const stopReason = () => {
     if (!canAffordTranscript(charging)) return OVER_BUDGET;
@@ -66,13 +85,6 @@ const stopReason = () => {
 const targets = uniqueTargets(await readTargets());
 const duplicates = links.length - targets.length;
 if (duplicates) log.info(`${duplicates} duplicate link(s) skipped: each video gets one row.`);
-
-// When Apify moves a run to another machine it starts again with the same dataset. Those videos are done and paid for.
-const saved = new Set<string>();
-for (const row of (await (await Actor.openDataset()).getData({ fields: ['id', 'inputUrl'] })).items) {
-    saved.add(targetKey(row as { id?: string; inputUrl: string }));
-}
-if (saved.size) log.info(`Continuing an earlier start of this run: ${saved.size} link(s) already done.`);
 
 const counts: Partial<Record<Outcome['status'] | 'invalid_url', number>> = {};
 let viaBrowser = 0;

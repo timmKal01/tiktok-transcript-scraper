@@ -111,6 +111,7 @@ Content research, turning videos into posts and newsletters, studying hooks, sub
 ## Related Actors
 
 - [YouTube Transcript & Subtitles Scraper](https://apify.com/m_ctim/youtube-transcript-scraper)
+- [YouTube Channel & Shorts Scraper](https://apify.com/m_ctim/youtube-channel-shorts-scraper)
 - [Instagram Reels Transcript Scraper](https://apify.com/m_ctim/instagram-reels-transcript-scraper)
 
 Something wrong or missing? Open an issue in the Issues tab and include the video link.
